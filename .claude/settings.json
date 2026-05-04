@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mkdir -p .claude && touch .claude/.security-review-pending"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "SENTINEL=\".claude/.security-review-pending\"; if [ -f \"$SENTINEL\" ]; then rm -f \"$SENTINEL\"; echo '{\"decision\":\"block\",\"reason\":\"Files were edited or written this turn. Run the /security-review skill now to audit the changes for security issues, then stop.\"}'; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
