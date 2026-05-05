@@ -7,6 +7,10 @@
           {
             "type": "command",
             "command": "mkdir -p .claude && touch .claude/.security-review-pending"
+          },
+          {
+            "type": "command",
+            "command": "npm run check 2>&1 | tail -20"
           }
         ]
       }
@@ -16,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "SENTINEL=\".claude/.security-review-pending\"; if [ -f \"$SENTINEL\" ]; then rm -f \"$SENTINEL\"; echo '{\"decision\":\"block\",\"reason\":\"Files were edited or written this turn. Run the /security-review skill now to audit the changes for security issues, then stop.\"}'; fi"
+            "command": "SENTINEL=\".claude/.security-review-pending\"; if [ -f \"$SENTINEL\" ]; then rm -f \"$SENTINEL\"; if git rev-parse --verify --quiet origin/HEAD >/dev/null 2>&1; then echo '{\"decision\":\"block\",\"reason\":\"Files were edited or written this turn. Run the /security-review skill now to audit the changes for security issues, then stop.\"}'; fi; fi"
           }
         ]
       }

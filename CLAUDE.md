@@ -11,9 +11,6 @@ after power-on, activates a Hue scene chosen by current solar phase.
   whose `id` is in the bathroom bulb set (`src/bathroom.ts`). Not
   `light` on/off events — those don't fire on power-restore because
   the bulbs were unpowered, not "off."
-- **Debounce:** All 4 bulbs emit a `connected` event within seconds
-  of power-on. We apply the scene once per power cycle (10s cooldown
-  via `lastTriggerAt` timestamp).
 - **Scene selection:** `suncalc` computes today's solar boundaries
   from lat/long; the current time maps to one of 5 phases, each
   bound to a Hue scene name pre-created in the Hue app.
@@ -53,21 +50,24 @@ the edges of the day.
   production: pin Signify's published Hue root CA.
 - **LAN-only service.** Don't expose externally. If a UI is ever
   added, put it behind Tailscale.
+- **Coding Conventions are outlined in biome.json** Always follow these conventions when adding new code
 
 ## Layout
 
 ```
 src/
-  index.ts        SSE listener + dispatch (entry point)
-  bathroom.ts     Bathroom bulb zigbee_connectivity UUIDs (Set)
-  scenes.ts      SceneName type + scene-name → scene-UUID Map
-  solar.ts        suncalc wrapper → returns current SceneName
-  hue.ts          Hue client: scene activation PUT
-  log.ts          ISO-timestamped console.log helper
-  types.ts        Shared SSE event shapes
-scripts/
+  index.ts            SSE listener + dispatch (entry point)
+  bathroom.ts         Bathroom bulb zigbee_connectivity UUIDs (Set)
+  scenes.ts           SceneName type + scene-name → scene-UUID Map
+  solar.ts            suncalc wrapper → returns current SceneName
+  hue.ts              Hue client: scene activation PUT
+  log.ts              ISO-timestamped logger (console + logs/hue-sync.log)
+  sse-parse.ts        SSE wire-format parser (parseSseBlock, parseSseBuffer)
+  sse-parse.spec.ts   Unit tests for the parser (node:test)
+  types.ts            Shared SSE event shapes
+utilities/
   discover-scenes.ts   One-off: list scenes by room with UUIDs
-  replay-event.ts      Optional: feed sample event through handler
+  sse-raw.ts           Raw SSE chunk dumper for debugging the stream
 ```
 
 ## Operational notes

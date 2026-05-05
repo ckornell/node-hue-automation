@@ -1,27 +1,28 @@
 {
-	"name": "node-hue-automation",
-	"version": "0.1.0",
-	"private": true,
-	"type": "module",
-	"main": "dist/index.js",
-	"scripts": {
-		"dev": "tsx watch src/index.ts",
-		"start": "node dist/index.js",
-		"build": "tsc",
-		"typecheck": "tsc --noEmit",
-		"check": "biome check --write .",
-		"discover": "tsx scripts/discover-scenes.ts"
-	},
-	"dependencies": {
-		"dotenv": "^17.4.2",
-		"suncalc": "^1.9.0",
-		"undici": "^8.2.0"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "^2.4.14",
-		"@types/node": "^25.6.0",
-		"@types/suncalc": "^1.9.2",
-		"tsx": "^4.21.0",
-		"typescript": "^6.0.3"
-	}
+  "name": "node-hue-automation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "check": "biome check --write .",
+    "test": "node --import tsx --test src/*.spec.ts",
+    "discover": "tsx utilities/discover-scenes.ts"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "suncalc": "^1.9.0",
+    "undici": "^8.2.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.14",
+    "@types/node": "^25.6.0",
+    "@types/suncalc": "^1.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  }
 }
