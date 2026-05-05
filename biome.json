@@ -44,7 +44,7 @@
         }
       },
       "suspicious": {
-        "noConsole": "off",
+        "noConsole": "warn",
         "noEmptyBlockStatements": "off",
         "noReactSpecificProps": "off",
         "noShadowRestrictedNames": "off"

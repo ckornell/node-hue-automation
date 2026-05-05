@@ -25,14 +25,14 @@ after power-on, activates a Hue scene chosen by current solar phase.
 
 | Phase | Scene |
 |---|---|
-| `now < dawn` or `now ≥ sunset` | Nighttime |
-| `dawn ≤ now < sunrise` | Shine |
+| `now < sunrise` or `now ≥ sunset` | Nighttime |
 | `sunrise ≤ now < goldenHourEnd` | Arise |
-| `goldenHourEnd ≤ now < goldenHour` | Storybook |
+| `goldenHourEnd ≤ now < solarNoon` | Shine |
+| `solarNoon ≤ now < goldenHour` | Storybook |
 | `goldenHour ≤ now < sunset` | Unwind |
 
-Brighter scenes track the brighter sky; dimmer scenes take over at
-the edges of the day.
+Scene brightness tracks the sun's position: dim at the edges,
+brightest near solar noon.
 
 ## Standing rules
 
