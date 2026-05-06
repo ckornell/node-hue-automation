@@ -1,6 +1,7 @@
-import 'dotenv/config';
-import { Agent, fetch } from 'undici';
-import { isRecord } from '../src/types.js';
+/** biome-ignore-all lint/suspicious/noConsole: Utility file, logs acceptable */
+import "dotenv/config";
+import { Agent, fetch } from "undici";
+import { isRecord } from "../src/types.js";
 
 const dispatcher = new Agent({ connect: { rejectUnauthorized: false } });
 
@@ -18,14 +19,18 @@ interface HueScene {
 function loadEnv(): { bridgeIp: string; appKey: string } {
   const bridgeIp = process.env.HUE_BRIDGE_IP;
   const appKey = process.env.HUE_APP_KEY;
-  if (!bridgeIp) throw new Error('HUE_BRIDGE_IP missing in .env');
-  if (!appKey) throw new Error('HUE_APP_KEY missing in .env');
+  if (!bridgeIp) throw new Error("HUE_BRIDGE_IP missing in .env");
+  if (!appKey) throw new Error("HUE_APP_KEY missing in .env");
   return { bridgeIp, appKey };
 }
 
-async function hueGet(bridgeIp: string, appKey: string, path: string): Promise<unknown> {
+async function hueGet(
+  bridgeIp: string,
+  appKey: string,
+  path: string,
+): Promise<unknown> {
   const res = await fetch(`https://${bridgeIp}/clip/v2/resource/${path}`, {
-    headers: { 'hue-application-key': appKey },
+    headers: { "hue-application-key": appKey },
     dispatcher,
   });
   if (!res.ok) {
@@ -39,9 +44,9 @@ function parseRooms(payload: unknown): HueRoom[] {
   const rooms: HueRoom[] = [];
   for (const item of payload.data) {
     if (!isRecord(item)) continue;
-    if (typeof item.id !== 'string') continue;
+    if (typeof item.id !== "string") continue;
     const meta = item.metadata;
-    if (!isRecord(meta) || typeof meta.name !== 'string') continue;
+    if (!isRecord(meta) || typeof meta.name !== "string") continue;
     rooms.push({ id: item.id, name: meta.name });
   }
   return rooms;
@@ -52,11 +57,11 @@ function parseScenes(payload: unknown): HueScene[] {
   const scenes: HueScene[] = [];
   for (const item of payload.data) {
     if (!isRecord(item)) continue;
-    if (typeof item.id !== 'string') continue;
+    if (typeof item.id !== "string") continue;
     const meta = item.metadata;
     const group = item.group;
-    if (!isRecord(meta) || typeof meta.name !== 'string') continue;
-    if (!isRecord(group) || typeof group.rid !== 'string') continue;
+    if (!isRecord(meta) || typeof meta.name !== "string") continue;
+    if (!isRecord(group) || typeof group.rid !== "string") continue;
     scenes.push({ id: item.id, name: meta.name, roomId: group.rid });
   }
   return scenes;
@@ -65,8 +70,8 @@ function parseScenes(payload: unknown): HueScene[] {
 async function main(): Promise<void> {
   const { bridgeIp, appKey } = loadEnv();
   const [roomsRaw, scenesRaw] = await Promise.all([
-    hueGet(bridgeIp, appKey, 'room'),
-    hueGet(bridgeIp, appKey, 'smart_scene'),
+    hueGet(bridgeIp, appKey, "room"),
+    hueGet(bridgeIp, appKey, "smart_scene"),
   ]);
   const rooms = parseRooms(roomsRaw);
   const scenes = parseScenes(scenesRaw);
@@ -82,7 +87,7 @@ async function main(): Promise<void> {
   }
 
   for (const [roomId, sceneList] of byRoom) {
-    const roomName = roomNames.get(roomId) ?? '(unknown room)';
+    const roomName = roomNames.get(roomId) ?? "(unknown room)";
     console.log(`\n${roomName}  (room ${roomId})`);
     for (const s of sceneList) {
       console.log(`  ${s.name.padEnd(20)}  ${s.id}`);
