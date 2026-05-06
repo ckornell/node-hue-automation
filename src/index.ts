@@ -1,52 +1,35 @@
 import 'dotenv/config';
 import https from 'node:https';
 import { ZIGBEE_IDS } from './bathroom.js';
-import { activateScene } from './hue.js';
+import { activateSmartScene } from './hue.js';
 import { log } from './log.js';
-import { SCENE_IDS } from './scenes.js';
-import { currentSceneName } from './solar.js';
 import { parseSseBuffer, type SseEvent } from './sse-parse.js';
 import { payloadHasBathroomTrigger } from './types.js';
 
 interface Config {
   bridgeIp: string;
   appKey: string;
-  lat: number;
-  lng: number;
+  bathroomSceneId: string;
 }
 
 function loadConfig(): Config {
   const bridgeIp = process.env.HUE_BRIDGE_IP;
   const appKey = process.env.HUE_APP_KEY;
-  const latStr = process.env.HUE_LAT;
-  const lngStr = process.env.HUE_LNG;
+  const bathroomSceneId = process.env.HUE_BATHROOM_SCENE_ID;
   if (!bridgeIp) throw new Error('HUE_BRIDGE_IP missing in .env');
   if (!appKey) throw new Error('HUE_APP_KEY missing in .env');
-  if (!latStr) throw new Error('HUE_LAT missing in .env');
-  if (!lngStr) throw new Error('HUE_LNG missing in .env');
-  const lat = Number(latStr);
-  const lng = Number(lngStr);
-  if (Number.isNaN(lat)) throw new Error(`HUE_LAT not a number: ${latStr}`);
-  if (Number.isNaN(lng)) throw new Error(`HUE_LNG not a number: ${lngStr}`);
-  return { bridgeIp, appKey, lat, lng };
+  if (!bathroomSceneId) throw new Error('HUE_BATHROOM_SCENE_ID missing in .env');
+  return { bridgeIp, appKey, bathroomSceneId };
 }
 
 const RECONNECT_MS = 5_000;
 
 async function handleTrigger(config: Config): Promise<void> {
-  const now = new Date();
-
-  const sceneName = currentSceneName(now, config.lat, config.lng);
-  const sceneId = SCENE_IDS.get(sceneName);
-  if (!sceneId || sceneId.startsWith('<')) {
-    log(`no scene UUID configured for ${sceneName} — skipping`);
-    return;
-  }
-  log(`bathroom on → ${sceneName}`);
+  log('bathroom on → smart scene');
   try {
-    await activateScene(config.bridgeIp, config.appKey, sceneId);
+    await activateSmartScene(config.bridgeIp, config.appKey, config.bathroomSceneId);
   } catch (err) {
-    log(`activateScene failed: ${err instanceof Error ? err.message : String(err)}`);
+    log(`activateSmartScene failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 

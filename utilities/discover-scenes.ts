@@ -66,7 +66,7 @@ async function main(): Promise<void> {
   const { bridgeIp, appKey } = loadEnv();
   const [roomsRaw, scenesRaw] = await Promise.all([
     hueGet(bridgeIp, appKey, 'room'),
-    hueGet(bridgeIp, appKey, 'scene'),
+    hueGet(bridgeIp, appKey, 'smart_scene'),
   ]);
   const rooms = parseRooms(roomsRaw);
   const scenes = parseScenes(scenesRaw);

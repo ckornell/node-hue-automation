@@ -20,7 +20,6 @@ export function payloadHasBathroomTrigger(
     const data = container.data;
     if (!Array.isArray(data)) continue;
     for (const item of data) {
-      console.log('Bathroom Trigger Eval', item);
       if (isBathroomConnected(item, bathroomIds)) return true;
     }
   }
