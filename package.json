@@ -2,14 +2,33 @@
   "name": "node-hue-automation",
   "version": "0.1.0",
   "private": true,
+  "description": "Listens to the Philips Hue Bridge CLIP v2 SSE event stream and re-activates a bathroom smart scene whenever a bulb rejoins Zigbee after power-on — working around lights wired to a rental fan switch.",
+  "keywords": [
+    "philips-hue",
+    "home-automation",
+    "smart-home",
+    "zigbee",
+    "server-sent-events",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Christos Kornell",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ckornell/node-hue-automation.git"
+  },
   "type": "module",
   "main": "dist/index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "check": "biome check --write .",
+    "ci:check": "biome ci .",
     "test": "node --import tsx --test src/*.spec.ts",
     "discover": "tsx utilities/discover-scenes.ts"
   },
